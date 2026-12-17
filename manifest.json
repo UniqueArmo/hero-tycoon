@@ -1,1 +1,21 @@
-{"name":"Hero Tycoon – Heldenzentrale","short_name":"Hero Tycoon","start_url":"./","display":"fullscreen","orientation":"landscape","background_color":"#0b1020","theme_color":"#0b1020","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-180.png","sizes":"180x180","type":"image/png"}]}
+{
+  "id": "./",
+  "name": "Hero Tycoon – Heldenzentrale",
+  "short_name": "Hero Tycoon",
+  "description": "Superhelden-Tycoon: Rette die Stadt, sammle Heldenpunkte und baue deine Heldenzentrale aus.",
+  "lang": "de",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}

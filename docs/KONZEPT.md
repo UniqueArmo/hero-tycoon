@@ -27,7 +27,28 @@ Statt Geld bekommst du **Heldenpunkte ⭐**. Die investierst du, um noch mehr he
 | 🦸 Helden | 10 eigene Helden (Volta … Omen), rekrutieren und trainieren |
 | 🏙️ Viertel | Altstadt → Hafen → Industriegebiet → Villenviertel → Hochhausviertel (×2 … ×16 ⭐) |
 
-Ränge nach geretteten Menschen: Nachbarschaftshelfer → Stadtretter → Heldenteam → Legenden der Stadt → Beschützer der Welt.
+## Großeinsätze, Schurken, Aufträge (Version 3)
+
+- **Großeinsätze** 🚧🏦🏚️🏢🌉🤖🌠 (ab 2 Helden und 12 gelösten Notrufen, ca. alle 1–2 Minuten): große goldene Blase mit
+  „0/3 🦸“. Jedes Antippen schickt einen weiteren Helden. Erst wenn das ganze Team vor Ort ist, beginnt die Arbeit.
+  Bringt etwa das 8–10-fache eines normalen Notrufs. Ist das Team nicht rechtzeitig komplett, verfällt der Einsatz.
+- **Schurken-Bosse** (ab 2 Helden und 35 Notrufen, ca. alle 2,5–4 Minuten): Rostkralle, Madame Nebel, Krakon,
+  Baron Donnerbart, Gumbo, Dr. Zwielicht ziehen durch ein Viertel und verursachen zusätzliche Notrufe. Antippen
+  = Treffer + ein freier Held fliegt hin und kämpft mit. 80 Sekunden Zeit. Jeder besiegte Schurke macht den nächsten stärker
+  und wertvoller. Pfeile am Bildschirmrand zeigen auf Schurken und Großeinsätze (antippen = hinschwenken).
+- **Aufträge** 📜 (immer 3 gleichzeitig, z. B. „Rette 5 × Katze im Baum“, „Baue Hangar auf Stufe 3 aus“, „Besiege einen
+  Schurken“): Belohnung abholen, sofort kommt ein neuer. Alle 2 Minuten darf ein Auftrag getauscht werden.
+- **Erfolge** 🏆 (25 Meilensteine): ⭐-Belohnung + dauerhaft +2 % ⭐ je Erfolg.
+- **Ränge** 🎖️ nach geretteten Menschen: Nachbarschaftshelfer → Kiezheld → Stadtretter → Heldenteam → Schutzschild der Stadt
+  → Legenden der Stadt → Superteam → Beschützer der Welt → Sternenwache → Ewige Legende. Jeder Rang: ⭐ + dauerhaft +4 %.
+- **Neue Ära** ⏳ (ab 100 Mio ⭐ in einer Ära): alles auf Anfang, dafür Ruhm 🌟 (+10 % ⭐ je Punkt, für immer).
+  Erfolge, Ränge, Ruhm und Statistik bleiben.
+
+## Balance (Simulation, aktiver Spieler)
+
+Hafen ≈ 12 min · Industriegebiet ≈ 26 min · Villenviertel ≈ 1 h 10 · Gravitationsstrahler ≈ 1 h 30 · Hochhausviertel ≈ 3 h ·
+erste Neue Ära ≈ 2 h (≈ 6 Ruhm) · alle 10 Helden ≈ 7 h. Danach: Training bis Stufe 20 und weitere Ären.
+Einkommen: ~45 % normale Notrufe, ~25 % Großeinsätze, ~10 % Schurken, ~20 % Aufträge.
 
 ## Bedienung
 
@@ -40,8 +61,6 @@ Ränge nach geretteten Menschen: Nachbarschaftshelfer → Stadtretter → Helden
 ## Backlog / Ideen
 
 - Räume frei auf dem Gelände platzieren
-- Größere Notfälle mit mehreren Helden (Team-Einsätze)
-- Schurken-Bosse, die durch die Stadt ziehen
-- Tägliche Aufträge
+- Tägliche Aufträge mit Tageswechsel / Login-Bonus
 - Sound und Musik
-- Neue Ära (Prestige)
+- Ruhm-Shop (Ruhm für Start-Boni ausgeben)

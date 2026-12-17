@@ -2,25 +2,33 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hero Tycoon">
+<meta name="application-name" content="Hero Tycoon">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0b1020">
-<link rel="icon" href="icon-180.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Hero Tycoon – Heldenzentrale</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="features.css?v=4">
 </head>
 <body>
 <canvas id="map"></canvas>
 
 <div id="hud">
-  <div class="pill pts"><span>⭐</span><b id="pts">0</b></div>
-  <div class="pill small"><span>👥</span><b id="rescued">0</b><i id="rank">Nachbarschaftshelfer</i></div>
-  <div class="pill small"><span>🦸</span><b id="ready">1/1</b><i>bereit</i></div>
+  <div class="pill pts" id="ptsPill"><span class="ic">⭐</span><div class="pv"><b id="pts">0</b><em id="ptsRate"></em></div></div>
+  <div class="pill small rk"><span class="ic">👥</span><div class="pv"><b id="rescued">0</b><i id="rank">Nachbarschaftshelfer</i><div class="rbar"><i id="rankBar"></i></div></div></div>
+  <div class="pill small" id="readyPill"><span class="ic">🦸</span><div class="pv"><b id="ready">1/1</b><i>bereit</i></div></div>
+</div>
+
+<div id="tools">
+  <button id="btnHome" aria-label="Zur Zentrale"><span>🏢</span></button>
+  <button id="btnSettings" aria-label="Einstellungen"><span>⚙️</span></button>
 </div>
 
 <nav id="dock">
@@ -31,24 +39,113 @@
 </nav>
 
 <aside id="panel" class="closed">
-  <header><h2 id="panelTitle">Räume</h2><button id="close">✕</button></header>
-  <div id="list"></div>
+  <header><span id="panelIcon" class="picon">🏗️</span><div class="ptxt"><h2 id="panelTitle">Räume</h2><small id="panelSub"></small></div><button id="close" aria-label="Schließen">✕</button></header>
+  <div id="list" class="scroll"></div>
 </aside>
 
 <div id="toast" class="hidden"></div>
 <div id="modal" class="hidden"><div class="card" id="modalCard"></div></div>
-<div id="rotate"><div>📱↻<p>Bitte das Handy quer halten</p></div></div>
 
-<script src="core.js?v=3"></script>
-<script src="data.js?v=3"></script>
-<script src="art.js?v=3"></script>
-<script src="map.js?v=3"></script>
-<script src="logic.js?v=3"></script>
-<script src="fx.js?v=3"></script>
-<script src="incidents.js?v=3"></script>
-<script src="render.js?v=3"></script>
-<script src="ui.js?v=3"></script>
-<script src="audio.js?v=3"></script>
-<script src="main.js?v=3"></script>
+<!-- Startbildschirm (liegt als Overlay über dem laufenden Spiel) -->
+<div id="start">
+  <div class="sky"><i class="stars s1"></i><i class="stars s2"></i><i class="moon"></i></div>
+  <svg class="skyline" viewBox="0 0 800 140" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="slg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f6e"/><stop offset="1" stop-color="#121533"/></linearGradient>
+      <pattern id="win" width="12" height="14" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="5" height="6" rx="1" fill="#ffd56a" opacity=".55"/></pattern></defs>
+    <path fill="#1b1f4a" opacity=".7" d="M0 140V70h30V50h25v30h20V40h35v35h25V60h30v30h40V30h30v40h25V55h35v35h30V45h40v30h25V35h30v40h35V60h25v30h40V40h30v45h30V55h35v30h30V65h40v75z"/>
+    <path fill="url(#slg)" d="M0 140V95h40V75h30v35h25V60h45v50h20V85h30V50h22l8-14 8 14h22v60h30V80h40v30h20V70h35v40h30V55h45v55h25V90h30V65h40v45h30V80h35v30h25V70h40v70z"/>
+    <path fill="url(#win)" d="M45 80h20v60H45zM100 65h35v75h-35zM190 55h40v85h-40zM290 85h30v55h-30zM375 75h25v65h-25zM445 60h35v80h-35zM550 70h30v70h-30zM640 85h25v55h-25zM735 75h30v65h-30z"/>
+  </svg>
+  <div class="startMain">
+    <div class="logo">
+      <svg class="emblem" viewBox="0 0 120 140" aria-hidden="true">
+        <defs>
+          <linearGradient id="shG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b6cff"/><stop offset=".55" stop-color="#4b3bd6"/><stop offset="1" stop-color="#1f8fd6"/></linearGradient>
+          <linearGradient id="rimG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#ffcf4a"/><stop offset="1" stop-color="#e08a1e"/></linearGradient>
+          <linearGradient id="boltG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe27a"/></linearGradient>
+          <clipPath id="shClip"><path d="M60 8 106 24v42c0 32-20 54-46 66C34 120 14 98 14 66V24z"/></clipPath>
+        </defs>
+        <path d="M60 2 112 20v46c0 36-23 60-52 72C31 126 8 102 8 66V20z" fill="url(#rimG)"/>
+        <path d="M60 8 106 24v42c0 32-20 54-46 66C34 120 14 98 14 66V24z" fill="url(#shG)"/>
+        <g clip-path="url(#shClip)">
+          <path d="M14 24 60 8v124C34 120 14 98 14 66z" fill="#fff" opacity=".08"/>
+          <rect class="shine" x="-60" y="0" width="28" height="160" fill="#fff" opacity=".35" transform="skewX(-20)"/>
+        </g>
+        <path d="M60 32l7.6 15.4 17 2.5-12.3 12 2.9 16.9L60 70.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z" fill="#ffcf4a" opacity=".25"/>
+        <path d="M66 28 44 72h14l-6 34 26-46H63l9-32z" fill="url(#boltG)" stroke="#e08a1e" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <div class="ltxt">
+        <h1><span class="w1">HERO</span><span class="w2">TYCOON</span></h1>
+        <p>– Heldenzentrale –</p>
+      </div>
+      <i class="spark k1"></i><i class="spark k2"></i><i class="spark k3"></i>
+    </div>
+    <div id="startHeroes" class="startHeroes"></div>
+    <div id="startStats" class="startStats"></div>
+    <button id="playBtn" class="bigbtn">▶ Spielen</button>
+    <button id="installBtn" class="linkbtn hidden">📲 Als App installieren = echtes Vollbild</button>
+  </div>
+  <div class="ver" id="verTag"></div>
+
+  <!-- iPhone-Anleitung: Zum Home-Bildschirm -->
+  <div id="iosGuide" class="hidden">
+    <div class="gcard scroll">
+      <h3>📲 Echtes Vollbild auf dem iPhone</h3>
+      <p class="gsub">Safari kann Webseiten nicht ins Vollbild schalten. Als App vom Home-Bildschirm läuft Hero Tycoon ohne Leisten – wie eine echte App.</p>
+      <div class="steps">
+        <div class="step">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <rect x="4" y="8" width="112" height="64" rx="12" fill="#1c2350" stroke="#3a4590"/>
+            <rect x="12" y="50" width="96" height="16" rx="8" fill="#2c3570"/>
+            <g class="pulse"><circle cx="60" cy="58" r="11" fill="#2f8cff" opacity=".35"/></g>
+            <path d="M55 56v6h10v-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M60 60V50m-3.5 3.5L60 50l3.5 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="58" r="2" fill="#8b95c7"/><circle cx="96" cy="58" r="2" fill="#8b95c7"/><circle cx="102" cy="58" r="2" fill="#8b95c7"/><circle cx="90" cy="58" r="2" fill="#8b95c7"/>
+            <rect x="16" y="18" width="88" height="24" rx="6" fill="#283068"/>
+          </svg>
+          <b><i>1</i> Teilen tippen</b><small>Symbol <span class="sh">⬆️</span> unten in Safari (ggf. erst <b>···</b> antippen)</small>
+        </div>
+        <div class="arrow">›</div>
+        <div class="step">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <rect x="10" y="6" width="100" height="68" rx="12" fill="#1c2350" stroke="#3a4590"/>
+            <rect x="18" y="14" width="84" height="12" rx="4" fill="#283068"/>
+            <rect class="hl" x="18" y="32" width="84" height="16" rx="5" fill="#2f8cff" opacity=".9"/>
+            <rect x="24" y="36" width="8" height="8" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M28 37.5v5m-2.5-2.5h5" stroke="#fff" stroke-width="1.4"/>
+            <rect x="38" y="38" width="48" height="4" rx="2" fill="#fff"/>
+            <rect x="18" y="54" width="84" height="12" rx="4" fill="#283068"/>
+          </svg>
+          <b><i>2</i> „Zum Home-Bildschirm“</b><small>in der Liste auswählen und <b>Hinzufügen</b> tippen</small>
+        </div>
+        <div class="arrow">›</div>
+        <div class="step">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <rect x="10" y="6" width="100" height="68" rx="12" fill="#1c2350" stroke="#3a4590"/>
+            <g fill="#2c3570"><rect x="20" y="16" width="16" height="16" rx="4"/><rect x="44" y="16" width="16" height="16" rx="4"/><rect x="84" y="16" width="16" height="16" rx="4"/><rect x="20" y="44" width="16" height="16" rx="4"/><rect x="44" y="44" width="16" height="16" rx="4"/><rect x="84" y="44" width="16" height="16" rx="4"/></g>
+            <g class="pulse"><rect x="62" y="42" width="20" height="20" rx="6" fill="#ffcf4a" opacity=".45"/></g>
+            <rect x="64" y="44" width="16" height="16" rx="4" fill="#4b3bd6"/><path d="M73.5 46.5 68.5 53h3l-1.2 5.5 5.2-7.3h-3z" fill="#ffcf4a"/>
+          </svg>
+          <b><i>3</i> Vom Home-Bildschirm starten</b><small><span class="up">= echtes Vollbild</span> im Querformat</small>
+        </div>
+      </div>
+      <div class="btnrow"><button id="guideClose">Trotzdem im Browser spielen</button><button id="guideOk" class="primary hidden">Alles klar</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="rotate"><div><div class="phone">📱</div><p>Bitte das Handy quer halten</p></div></div>
+
+<script src="core.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="art.js?v=4"></script>
+<script src="map.js?v=4"></script>
+<script src="logic.js?v=4"></script>
+<script src="fx.js?v=4"></script>
+<script src="incidents.js?v=4"></script>
+<script src="render.js?v=4"></script>
+<script src="ui.js?v=4"></script>
+<script src="audio.js?v=4"></script>
+<script src="features.js?v=4"></script>
+<script src="main.js?v=4"></script>
 </body>
 </html>
