@@ -1,56 +1,47 @@
-# Hero Tycoon – Heldenzentrale
+# Hero Tycoon – Heldenzentrale (Version 2: Stadt-Karte)
 
-Ein Idle-Tycoon fürs Handy im Querformat. Du baust aus einer kleinen Garage eine
-weltweite Heldenzentrale auf. Alle Helden sind eigene Figuren (keine Marvel/DC-Helden).
+Handy-Spiel im Querformat. Du siehst eine Stadt schräg von oben. In der Mitte steht
+deine Heldenzentrale. Überall in der Stadt gehen Notrufe ein, und deine Helden retten die Menschen.
+Statt Geld bekommst du **Heldenpunkte ⭐**. Die investierst du, um noch mehr helfen zu können.
 
-## Der Kern-Loop (wiederholt sich ständig)
+## Kern-Loop
 
-1. **Einsatz starten** – Tippe auf einen Helden → er fliegt zu einem Notruf in der Stadt.
-2. **Belohnung** – Nach Ablauf des Timers kommen Münzen 💰 rein.
-3. **Investieren** – Münzen in Helden-Level, Einsatzleiter und die Zentrale stecken.
-4. **Automatisieren** – Ein Einsatzleiter schickt den Helden ab jetzt von selbst los.
-5. **Wachsen** – Mehr Einnahmen → neue Helden → neue Stadtgebiete → größere Zentrale.
-6. **Neu starten, stärker werden** – „Neue Ära": alles zurücksetzen gegen
-   Legenden-Sterne ⭐ (jeder Stern = +5 % Einnahmen für immer).
+1. **Notruf erscheint** über einem Gebäude (🐱 🚗 🦹 🔥 🌊 👾 ☄️) mit Countdown.
+2. **Antippen**: Ein freier Held fliegt los, hilft vor Ort und fliegt zurück.
+3. **Belohnung**: Heldenpunkte ⭐ und gerettete Menschen 👥.
+4. **Investieren**: Räume, Ausrüstung, Helden, Training und Viertel.
+5. **Wachsen**: mehr Helden, mehr Notrufe, größere Einsätze und größere Stadt. Dann wieder von vorn.
 
-## Was immer größer wird
+## Was du kaufst
 
-| Ebene | Wie es wächst |
+| Bereich | Wirkung |
 |---|---|
-| Helden | 10 Helden, jeder teurer und lukrativer als der vorherige |
-| Meilensteine | Level 10 / 25 / 50 / 100 / 150 / 200 → Held wird doppelt so schnell oder bringt ×3 |
-| Zentrale | 7 Ausbaustufen: Garage → Wache → Hochhaus → Turm → Zitadelle → Wolkenfestung → Orbitalstation (je ×2 Einnahmen, Grafik wächst sichtbar mit) |
-| Gebiete | Altstadt → Hafen → Wüste → Ozean → Weltall: neue Kulisse, mehr Gefahren, mehr Belohnung |
-| Bedrohungen | Alle paar Minuten greift ein Schurke an. Schnell antippen + Heldenkraft → Bonus-Münzen und Ruhm |
-| Neue Ära | Prestige-Reset für dauerhafte Sterne |
+| 🛏️ Quartier | mehr Plätze für Helden |
+| 🔧 Werkstatt | schaltet stärkere Ausrüstung frei |
+| 🏋️ Trainingsraum | Einsätze gehen schneller |
+| 📡 Leitstelle | schickt Helden automatisch los (auch offline) |
+| 🚀 Hangar | Helden fliegen schneller |
+| 📻 Funkturm | mehr Notrufe gleichzeitig |
+| 🧪 Labor | mehr Heldenpunkte |
+| 🧰 Ausrüstung | Erste-Hilfe-Koffer, Fesselseil, Löschanzug, Rettungsboot, Energieschild, Gravitationsstrahler schalten neue Notruf-Arten frei; dazu Jetpacks und Funkhelme |
+| 🦸 Helden | 10 eigene Helden (Volta … Omen), rekrutieren und trainieren |
+| 🏙️ Viertel | Altstadt → Hafen → Industriegebiet → Villenviertel → Hochhausviertel (×2 … ×16 ⭐) |
 
-## Helden (eigene Figuren)
+Ränge nach geretteten Menschen: Nachbarschaftshelfer → Stadtretter → Heldenteam → Legenden der Stadt → Beschützer der Welt.
 
-| # | Held | Kraft | Einsatz |
-|---|---|---|---|
-| 1 | Volta | Elektrizität | Stromausfall beheben |
-| 2 | Granit | Steinhaut | Einsturz abstützen |
-| 3 | Aqualis | Wasser | Hafenbrand löschen |
-| 4 | Pyra | Feuer | Eisregen schmelzen |
-| 5 | Echo | Schall | Geiselnahme auflösen |
-| 6 | Frostwacht | Eis | Vulkanlava stoppen |
-| 7 | Tempus | Zeit | Zugunglück zurückspulen |
-| 8 | Nova | Licht | Sonnenfinsternis erhellen |
-| 9 | Nebula | Kosmos | Meteor umlenken |
-| 10 | Omen | Schatten | Dimensionsriss schließen |
+## Bedienung
 
-## Bedienung (Querformat)
+- Karte mit einem Finger verschieben, mit zwei Fingern zoomen
+- Notruf antippen = Held losschicken
+- Zentrale antippen = Räume öffnen
+- Schloss-Schild antippen = Viertel freischalten
+- Leiste unten links: Räume · Helden · Ausrüstung · Stadt
 
-- **Links:** die Stadt mit der Zentrale; Helden fliegen sichtbar zu Einsätzen.
-- **Rechts:** Heldenliste – antippen = Einsatz, „Kaufen" = Level, ×1 / ×10 / Max umschaltbar.
-- **Oben:** Münzen, Einnahmen pro Sekunde, Sterne.
-- **Unten:** Tabs Helden · Leiter · Zentrale · Ära.
-- Fortschritt wird gespeichert; Offline-Einnahmen bis 8 Stunden.
+## Backlog / Ideen
 
-## Nächste Ausbaustufen (Backlog)
-
-- Helden-Ausrüstung (Gegenstände mit Boni)
-- Tägliche Aufträge und Belohnungen
-- Team-Einsätze (2–3 Helden kombiniert)
-- Musik und Soundeffekte
-- Ausführlichere Heldenporträts und Animationen
+- Räume frei auf dem Gelände platzieren
+- Größere Notfälle mit mehreren Helden (Team-Einsätze)
+- Schurken-Bosse, die durch die Stadt ziehen
+- Tägliche Aufträge
+- Sound und Musik
+- Neue Ära (Prestige)

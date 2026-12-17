@@ -12,52 +12,34 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Hero Tycoon – Heldenzentrale</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div id="app">
-  <header id="topbar">
-    <div class="stat money"><span class="ico">💰</span><span id="money">0</span></div>
-    <div class="stat ips"><span id="ips">0</span><small>/Sek.</small></div>
-    <div class="stat stars"><span class="ico">⭐</span><span id="stars">0</span></div>
-    <div class="stat area" id="areaName">Altstadt</div>
-  </header>
+<canvas id="map"></canvas>
 
-  <main id="main">
-    <section id="cityWrap">
-      <canvas id="city"></canvas>
-      <div id="threat" class="hidden">
-        <div class="threat-head">
-          <span id="threatIcon"></span>
-          <div class="threat-info">
-            <b id="threatName">Schurke</b>
-            <div class="bar"><i id="threatHp"></i></div>
-          </div>
-          <span id="threatTime">20</span>
-        </div>
-        <div class="threat-hint">Tippe auf die Stadt, um anzugreifen!</div>
-      </div>
-      <div id="toast" class="hidden"></div>
-    </section>
-
-    <section id="panel">
-      <div id="panelHead">
-        <h2 id="panelTitle">Helden</h2>
-        <button id="buyMode" class="chip">×1</button>
-      </div>
-      <div id="list"></div>
-      <nav id="tabs">
-        <button data-tab="heroes" class="active">🦸<span>Helden</span></button>
-        <button data-tab="managers">📋<span>Leiter</span></button>
-        <button data-tab="hq">🏢<span>Zentrale</span></button>
-        <button data-tab="era">⭐<span>Ära</span></button>
-      </nav>
-    </section>
-  </main>
-
-  <div id="modal" class="hidden"><div class="card" id="modalCard"></div></div>
-  <div id="rotate"><div>📱↻<p>Bitte das Handy quer halten</p></div></div>
+<div id="hud">
+  <div class="pill pts"><span>⭐</span><b id="pts">0</b></div>
+  <div class="pill small"><span>👥</span><b id="rescued">0</b><i id="rank">Nachbarschaftshelfer</i></div>
+  <div class="pill small"><span>🦸</span><b id="ready">1/1</b><i>bereit</i></div>
 </div>
-<script src="game.js?v=1"></script>
+
+<nav id="dock">
+  <button data-tab="rooms"><span>🏗️</span>Räume</button>
+  <button data-tab="heroes"><span>🦸</span>Helden</button>
+  <button data-tab="gear"><span>🧰</span>Ausrüstung</button>
+  <button data-tab="city"><span>🗺️</span>Stadt</button>
+</nav>
+
+<aside id="panel" class="closed">
+  <header><h2 id="panelTitle">Räume</h2><button id="close">✕</button></header>
+  <div id="list"></div>
+</aside>
+
+<div id="toast" class="hidden"></div>
+<div id="modal" class="hidden"><div class="card" id="modalCard"></div></div>
+<div id="rotate"><div>📱↻<p>Bitte das Handy quer halten</p></div></div>
+
+<script src="art.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
