@@ -8,7 +8,7 @@
 
   // Einkommen des Spielers: ⭐ aus gelösten Notrufen der letzten 3 Minuten (ohne Mini-Spiele, Aufträge, Erfolge)
   const WIN = 3 * 60 * 1000, t0 = Date.now(), hist = [];
-  if (window.Game) Game.on('solved', e => { if (e && e.value > 0) hist.push([Date.now(), e.value]); });
+  if (typeof Game !== 'undefined') Game.on('solved', e => { if (e && e.value > 0) hist.push([Date.now(), e.value]); });
   function incomePerMin() {
     const now = Date.now();
     while (hist.length && now - hist[0][0] > WIN) hist.shift();
