@@ -14,7 +14,7 @@ const MiniGames = (() => {
   let root, cvs, ctx, W, H, dpr, g = null, raf = 0, last = 0;
 
   function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function snd(n) { try { window.Sound && Sound.play && Sound.play(n); } catch (e) {} }
+  function snd(n) { try { typeof Sound !== 'undefined' && Sound.play && Sound.play(n); } catch (e) {} }
 
   function build() {
     root = el('div', 'mg-root mg-hidden');
@@ -98,7 +98,7 @@ const MiniGames = (() => {
     const r = result();
     setBest(r.kind, r);
     let reward = '';
-    try { if (window.Game) Game.emit('minigame', r); } catch (e) {}
+    try { if (typeof Game !== 'undefined') Game.emit('minigame', r); } catch (e) {}
     if (hubOpts.reward) { const v = hubOpts.reward(r); if (v) reward = `<br>Belohnung: <b>+${v}</b>`; }
     snd(r.stars ? 'solved' : 'missed');
     const st = [1, 2, 3].map(i => `<span class="${i <= r.stars ? 'on' : ''}">★</span>`).join('');
