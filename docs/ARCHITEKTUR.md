@@ -145,3 +145,26 @@ iPhone-Anleitung: Knopf „📋 Spielstand kopieren“; Startbildschirm mit leer
 
 **Offen (für die Karte)**: `HQ_SLOTS` hat 7 Plätze – neue Räume gibt es deshalb in 4.1 nicht. Falls später Räume dazukommen,
 braucht die Zentrale weitere Slots (Index = ROOMS-Index).
+
+## Version 4.2 – Vertrag „Städte/Welten“ (Koordinator)
+
+Ziel: Stadt 1 (Heldenstadt) wird so groß wie möglich. Später schaltet man **Stadt 2 „Neo-Luna“ (Mondkolonie im Weltall)** frei:
+dort beginnt der Tycoon-Loop von vorn – mit Start-Multiplikator, aber alles ist von Anfang an teurer. Man kann zwischen den Städten wechseln.
+
+**Aufteilung**
+- Gameplay (data.js, logic.js, features.js, incidents.js, ui.js, style.css, features.css, index.html, sw.js, audio.js, main.js):
+  - `WORLDS = [{id, name, icon, mult, costMult, unlock…}, …]` in data.js. `S.world` = aktive Stadt (0/1).
+  - Pro Stadt eigener Fortschritt (Räume, Ausrüstung, Viertel, Zufriedenheit …). Der bisherige Spielstand IST Stadt 1 –
+    alte Stände müssen ohne Verlust laden (`SAVE_KEY` bleibt `herotycoon_v2`, nur ergänzen).
+  - Das globale Array `DISTRICTS` (9 Einträge, Index = Lage) wird beim Stadtwechsel **an Ort und Stelle** neu befüllt
+    (gleiche Felder `name, cost, mult, wall, wall2, roof, icon`), ebenso ggf. `TYPES`/`GEAR`. Danach ruft Gameplay `loadWorld(w)` auf.
+  - Stadt-2-Viertel (Index = gleiche Lage wie in Stadt 1): 0 Kuppelstadt (Zentrum), 1 Raumhafen, 2 Erzminen, 3 Biogärten,
+    4 Neon-Türme, 5 Kratersee-Resort, 6 Shuttle-Bahnhof, 7 Forschungsakademie, 8 Sternentor.
+- Karte (map.js, render.js, fx.js):
+  - `loadWorld(w)`: baut `tiles/objects/cars/…` für Stadt w neu, setzt Kamera auf die Zentrale, verwirft Kacheln. Muss auch
+    funktionieren, bevor Gameplay fertig ist (Standard `w = 0`); `MAP_WORLD` = aktuell geladene Stadt.
+  - Zeichnet beide Städte. `N`, `C`, `HQ_SLOTS`, `HQ_POS`-Ableitung bleiben gültig (HQ in der Mitte, 7 Raum-Slots in beiden Städten).
+  - Unbekannte Notruf-Arten → generischer Effekt (existiert).
+- Laufzeitdaten (`incidents`, `rt`, Boss) werden beim Stadtwechsel von Gameplay geleert/zurückgesetzt.
+- Knöpfe: `taps.js` (Koordinator) macht `#tools button, #dock button, #panel header button, .q-btn` tippsicher – dort keine eigenen
+  pointer-Handler ergänzen, einfach `onclick` nutzen.
