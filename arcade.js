@@ -31,7 +31,7 @@
     if (!ready(r.kind)) v *= 0.2;
     else { const o = load(); o[r.kind] = Date.now(); store(o); }
     v = Math.max(1, Math.round(v));
-    S.pts += v; S.total += v; if (S.era != null) S.era += v;
+    S.pts += v; S.total += v; if (typeof S.eraTotal === 'number') S.eraTotal += v;
     try { save(); updateUI(true); } catch (e) {}
     return fmt(v) + ' ⭐';
   }

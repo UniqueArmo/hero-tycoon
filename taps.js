@@ -11,15 +11,15 @@
     if (direct) return direct;
     let best = null, bd = 1e9; // knapp daneben getippt → nächster Knopf innerhalb der Toleranz
     document.querySelectorAll(SEL).forEach(b => {
-      if (b.offsetParent === null) return;
-      const r = b.getBoundingClientRect();
+      const r = b.getBoundingClientRect(); if (!r.width) return;
       const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy);
       if (d <= PAD && d < bd) { bd = d; best = b; }
     });
     return best;
   }
   function blocked() { // ein Fenster liegt darüber
-    return ['modal', 'start'].some(id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden') && e.offsetParent !== null && getComputedStyle(e).pointerEvents !== 'none' && e.getBoundingClientRect().height > 0; })
+    return ['modal', 'start'].some(id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none' && getComputedStyle(e).pointerEvents !== 'none' && e.getBoundingClientRect().height > 0; })
+      || [...document.querySelectorAll('.q-win, #iosGuide, .gcard')].some(e => !e.classList.contains('q-hidden') && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0)
       || !!document.querySelector('.mg-root:not(.mg-hidden)');
   }
   document.addEventListener('pointerdown', e => {
