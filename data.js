@@ -1,7 +1,7 @@
 'use strict';
 /* data.js – Spielinhalte & Balance (Gameplay-Agent) */
 // ==== Daten
-const RECRUIT = [0, 40, 300, 2500, 2e4, 1.5e5, 1.2e6, 1e7, 8e7, 6e8];
+const RECRUIT = [0, 30, 300, 2500, 2e4, 1.5e5, 1.2e6, 1e7, 8e7, 6e8];
 
 const ROOMS = [
   {id:'quartier',   name:'Quartier',         icon:'🛏️', color:'#7c5cff', base:40,  g:3.4, max:10, eff:l => `${1 + l} Heldenplätze`},
@@ -20,6 +20,11 @@ const TYPES = [
   {name:'Überflutung',          icon:'🌊', rew:160,  work:8,  ppl:8},
   {name:'Schurkenangriff',      icon:'👾', rew:500,  work:10, ppl:15},
   {name:'Meteoriteneinschlag',  icon:'☄️', rew:1800, work:14, ppl:40},
+  // ab Version 4.1: Notrufe, die nur in einem bestimmten Viertel vorkommen (d = Viertel-Index)
+  {name:'Hai-Alarm',            icon:'🦈', rew:260,   work:8,  ppl:8,   d:5, verb:'Rette Schwimmer bei'},
+  {name:'Notlandung',           icon:'🛬', rew:1300,  work:12, ppl:30,  d:6, verb:'Sichere'},
+  {name:'Laborexplosion',       icon:'⚗️', rew:6000,  work:14, ppl:45,  d:7, verb:'Hilf bei'},
+  {name:'Raketen-Fehlstart',    icon:'🚀', rew:26000, work:17, ppl:90,  d:8, verb:'Verhindere'},
 ];
 const GEAR = [
   {id:'aid',    name:'Erste-Hilfe-Koffer',  icon:'🩹', cost:30,    ws:1, type:1},
@@ -30,6 +35,13 @@ const GEAR = [
   {id:'radio',  name:'Funkhelme',           icon:'🎧', cost:4e4,   ws:3, desc:'+50 % Heldenpunkte'},
   {id:'shield', name:'Energieschild',       icon:'💠', cost:8e4,   ws:4, type:5},
   {id:'grav',   name:'Gravitationsstrahler',icon:'🌀', cost:4e6,     ws:5, type:6},
+  // ab Version 4.1 – für die Notrufe der neuen Viertel
+  {id:'fins',   name:'Rettungsschwimmer-Set', icon:'🤿', cost:1.2e5, ws:3, type:7},
+  {id:'crane',  name:'Tragflächen-Greifer',  icon:'🦾', cost:5e6,   ws:4, type:8},
+  {id:'hazmat', name:'Chemie-Schutzanzug',   icon:'🥽', cost:1.5e8, ws:5, type:9},
+  {id:'antigrav',name:'Antigrav-Kapsel',     icon:'🛸', cost:3e9,   ws:5, type:10},
+  {id:'scanner',name:'Notruf-Scanner',       icon:'📟', cost:3e5,   ws:3, desc:'Notrufe bleiben 50 % länger offen'},
+  {id:'drones', name:'Helfer-Drohnen',       icon:'🛰️', cost:2e7,   ws:4, desc:'Anfeuern wirkt doppelt so stark'},
 ];
 const DISTRICTS = [
   {name:'Altstadt',        cost:0,   mult:1,  wall:'#f3dcc0', wall2:'#e2bf9a', roof:'#d9634c'},
@@ -37,7 +49,18 @@ const DISTRICTS = [
   {name:'Industriegebiet', cost:4e4, mult:4,  wall:'#c9c1b4', wall2:'#a79e90', roof:'#7d756b'},
   {name:'Villenviertel',   cost:1.5e6, mult:8,  wall:'#fff7ea', wall2:'#e9dcc6', roof:'#3f6fb5'},
   {name:'Hochhausviertel', cost:6e7, mult:16, wall:'#b6d3f0', wall2:'#86aed6', roof:'#e8f0f9'},
+  // ab Version 4.1 (Index 0–4 bleiben unverändert). Reihenfolge nach Preis: Altstadt → Hafen → Industrie → Strand
+  // → Villen → Flughafen → Hochhaus → Uni → Raumfahrt. Strand & Flughafen füllen die großen Lücken der alten Kette,
+  // Uni & Raumfahrt verlängern das Spiel nach dem Hochhausviertel.
+  {name:'Strandpromenade', cost:4e5,   mult:6,  wall:'#fff1d6', wall2:'#f2d7a8', roof:'#2fb5c9', icon:'🏖️', special:7},
+  {name:'Flughafen',       cost:2e7,   mult:12, wall:'#e4e9f0', wall2:'#b9c3d1', roof:'#5b6b84', icon:'✈️', special:8},
+  {name:'Uni-Campus',      cost:8e8,   mult:32, wall:'#e9d6c4', wall2:'#c9a98e', roof:'#7a3b3b', icon:'🎓', special:9},
+  {name:'Raumfahrtzentrum',cost:1.2e10,mult:64, wall:'#eef2f7', wall2:'#c4ccd8', roof:'#d8452e', icon:'🛰️', special:10},
 ];
+// Icons der alten Viertel (für Menüs)
+['🏘️', '⚓', '🏭', '🏡', '🏙️'].forEach((ic, k) => { DISTRICTS[k].icon = ic; });
+// Reihenfolge nach Preis (Menü, Aufträge)
+const DISTRICT_ORDER = DISTRICTS.map((_, k) => k).sort((a, b) => DISTRICTS[a].cost - DISTRICTS[b].cost);
 // Ränge nach geretteten Menschen: [ab Gerettete, Name, Abzeichen]. Jeder Rangaufstieg: Belohnung + dauerhaft +4 % ⭐
 const RANKS = [
   [0,      'Nachbarschaftshelfer', '🔰'],
@@ -60,7 +83,31 @@ const BIG = [
   {name:'Brückeneinsturz',      icon:'🌉', req:4, need:3, rew:4200,   work:15, ppl:90},
   {name:'Roboter-Amoklauf',     icon:'🤖', req:5, need:3, rew:13000,  work:16, ppl:150},
   {name:'Asteroidenschauer',    icon:'🌠', req:6, need:3, rew:48000,  work:18, ppl:320},
+  // ab Version 4.1 – nur im passenden Viertel (über TYPES[req].d)
+  {name:'Fährunglück',          icon:'⛴️', req:7, need:3, rew:2600,   work:14, ppl:70},
+  {name:'Flugzeug-Evakuierung', icon:'🛫', req:8, need:3, rew:12000,  work:16, ppl:180},
+  {name:'Teilchenbeschleuniger',icon:'⚛️', req:9, need:3, rew:55000,  work:18, ppl:260},
+  {name:'Raumstation in Not',   icon:'👩‍🚀', req:10, need:3, rew:240000, work:20, ppl:400},
 ];
+// ==== Helden-Spezialgebiete (Index = Held). types = Notruf-Arten, bei denen der Held Spezialist ist.
+// Fertigkeit Stufe 1 (ab Held-Level 5): +60 % Tempo bei diesen Notrufen; Stufe 2 (ab Level 12): +150 % Tempo und +50 % ⭐.
+const SKILLS = [
+  {name:'Funkenflug',       icon:'⚡', types:[1, 8]},   // Volta: Verkehrsunfall, Notlandung
+  {name:'Fels in der Brandung', icon:'🪨', types:[2, 6]}, // Held 1: Einbruch, Meteoriteneinschlag
+  {name:'Wellenreiter',     icon:'🌊', types:[4, 7]},   // Aqualis: Überflutung, Hai-Alarm
+  {name:'Flammenbändiger',  icon:'🔥', types:[3, 9]},   // Pyra: Hausbrand, Laborexplosion
+  {name:'Schallortung',     icon:'🔊', types:[0, 2]},   // Echo: Katze, Einbruch
+  {name:'Kälteschock',      icon:'❄️', types:[3, 10]},  // Frostwacht: Hausbrand, Raketen-Fehlstart
+  {name:'Zeitlupe',         icon:'⏱️', types:[1, 5]},   // Tempus: Verkehrsunfall, Schurkenangriff
+  {name:'Lichtblitz',       icon:'✨', types:[5, 9]},   // Nova
+  {name:'Sternenruf',       icon:'🌌', types:[6, 10]},  // Nebula
+  {name:'Schattensprung',   icon:'🌑', types:[5, 8]},   // Omen
+];
+const SKILL_LVL = [0, 5, 12];          // nötiges Helden-Level je Fertigkeitsstufe
+const SKILL_SPEED = [1, 1.6, 2.5];     // Tempo-Faktor bei Spezial-Notrufen
+const SKILL_PTS = [1, 1, 1.5];         // ⭐-Faktor bei Spezial-Notrufen
+// ==== Stadt-Zufriedenheit je Viertel (0–100): Rettungen heben sie, verpasste Notrufe senken sie
+const HAPPY = {start: 50, solved: 1, big: 4, boss: 10, missed: -4, bigFailed: -8, bossEscaped: -10, min: 0.9, max: 1.2};
 // ==== Schurken-Bosse (eigene Figuren). shape bestimmt die Zeichnung in features.js
 const VILLAINS = [
   {name:'Rostkralle',     title:'Schrott-Roboter',    c1:'#8a6d5a', c2:'#ff7a3d', eye:'#ffe14d', shape:'robot'},
@@ -89,16 +136,27 @@ const ACHIEVEMENTS = [
   {id:'team5',   icon:'🦸', name:'Fünf für die Stadt',    desc:'Habe 5 Helden im Team',                stat:'heroes',  goal:5,     rew:20},
   {id:'team10',  icon:'🦸‍♀️', name:'Volle Besetzung',      desc:'Habe alle 10 Helden im Team',          stat:'heroes',  goal:10,    rew:50},
   {id:'rooms',   icon:'🏗️', name:'Bauherr',               desc:'Baue alle 7 Räume',                    stat:'roomsBuilt', goal:7,  rew:20},
-  {id:'gear',    icon:'🧰', name:'Voll ausgerüstet',      desc:'Kaufe die ganze Ausrüstung',           stat:'gearOwned', goal:8,   rew:35},
-  {id:'city',    icon:'🏙️', name:'Die ganze Stadt',       desc:'Schütze alle 5 Viertel',               stat:'districts', goal:5,   rew:40},
+  {id:'gear',    icon:'🧰', name:'Voll ausgerüstet',      desc:'Kaufe die ganze Ausrüstung',           stat:'gearOwned', goal:14,   rew:35},
+  {id:'city',    icon:'🏙️', name:'Die ganze Stadt',       desc:'Schütze 5 Viertel',                    stat:'districts', goal:5,   rew:40},
   {id:'lvl10',   icon:'🏋️', name:'Topform',               desc:'Trainiere einen Helden auf Stufe 10',  stat:'maxLvl',  goal:10,    rew:25},
   {id:'mio',     icon:'💫', name:'Sternenregen',          desc:'Sammle insgesamt 1 Mio ⭐',            stat:'total',   goal:1e6,   rew:30},
   {id:'mrd',     icon:'🌌', name:'Galaktisch',            desc:'Sammle insgesamt 1 Mrd ⭐',            stat:'total',   goal:1e9,   rew:60},
   {id:'quest10', icon:'📜', name:'Zuverlässig',           desc:'Erledige 10 Aufträge',                 stat:'quests',  goal:10,    rew:15},
   {id:'quest50', icon:'📚', name:'Auftragsprofi',         desc:'Erledige 50 Aufträge',                 stat:'quests',  goal:50,    rew:40},
   {id:'era1',    icon:'⏳', name:'Neue Ära',              desc:'Starte eine neue Ära',                 stat:'era',     goal:1,     rew:30},
+  // ab Version 4.1
+  {id:'city9',   icon:'🗺️', name:'Metropole',             desc:'Schütze alle 9 Viertel',               stat:'districts', goal:9,   rew:60},
+  {id:'beach',   icon:'🦈', name:'Haifischflüsterer',     desc:'Rette 25 Schwimmer beim Hai-Alarm',    stat:'type7',   goal:25,    rew:20},
+  {id:'plane',   icon:'🛬', name:'Sanfte Landung',        desc:'Sichere 25 Notlandungen',              stat:'type8',   goal:25,    rew:30},
+  {id:'rocket',  icon:'🚀', name:'Houston, alles gut',    desc:'Verhindere 10 Raketen-Fehlstarts',     stat:'type10',  goal:10,    rew:50},
+  {id:'cheer',   icon:'📣', name:'Lautester Fan',         desc:'Feuere deine Helden 200-mal an',       stat:'cheers',  goal:200,   rew:15},
+  {id:'skill',   icon:'🎓', name:'Meisterklasse',         desc:'Bringe eine Fertigkeit auf Stufe 2',   stat:'maxSkill', goal:2,    rew:30},
+  {id:'happy',   icon:'😊', name:'Glückliche Stadt',      desc:'Bringe ein Viertel auf 100 % Zufriedenheit', stat:'maxHappy', goal:100, rew:25},
 ];
 // ==== Neue Ära (Prestige)
 const ERA = {minTotal: 1e8, fameDiv: 1e7, fameBonus: 0.10};
-const SAVE_KEY = 'herotycoon_v2';
+const GAME_VERSION = '4.1';
+const SAVE_KEY = 'herotycoon_v2';           // NIEMALS ändern – sonst ist der Spielstand weg
+const BACKUP_KEY = SAVE_KEY + '_backup';     // automatische Sicherung (einmal pro Tag/Version)
+const SAVE_KEYS = [SAVE_KEY, 'herotycoon_audio', 'ht_settings', 'ht_iosHint']; // gehören zum Export
 

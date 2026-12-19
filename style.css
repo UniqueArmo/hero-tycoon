@@ -144,7 +144,7 @@ body.panel-open #toast{left:calc((100vw - var(--pw)) / 2)}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-12px) scale(.92)}}
 
 /* ===== Modal */
-#modal{position:fixed;inset:0;background:rgba(4,6,16,.55);display:flex;align-items:center;justify-content:center;z-index:40;
+#modal{position:fixed;inset:0;background:rgba(4,6,16,.55);display:flex;align-items:center;justify-content:center;z-index:70;
   padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) calc(14px + var(--sl));
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .2s}
 @keyframes fade{from{opacity:0}}
@@ -282,3 +282,30 @@ body.panel-open #toast{left:calc((100vw - var(--pw)) / 2)}
   .startHeroes{display:none}
   .step svg{max-width:96px}
 }
+
+/* ===== Version 4.1: Räume auf der Karte, Spielstand, Fertigkeiten, Zufriedenheit */
+.roomPop{position:fixed;left:0;top:0;z-index:8;width:236px;padding:9px 10px 10px;border-radius:16px;background:rgba(14,19,44,.92);
+  border:1px solid var(--line2);box-shadow:0 10px 30px rgba(4,8,24,.45),inset 0 3px 0 var(--rc,#7c5cff);will-change:transform;animation:fade .18s}
+.rpHead{display:flex;align-items:center;gap:8px}
+.rpHead div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.rpHead b{font-size:14px}.rpHead small{font-size:10.5px;color:var(--muted);font-weight:700}
+.rpIc{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--rc,#7c5cff);flex:none}
+.rpX{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);font-size:12px;flex:none}
+.rpEff{font-size:11.5px;margin:6px 0 7px;line-height:1.3}
+.rpRow{display:flex;gap:6px;align-items:stretch}
+.rpAll{flex:1;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:11.5px;font-weight:800}
+.setsec{font-size:11px;font-weight:900;letter-spacing:.4px;color:var(--muted);text-align:left;margin:10px 2px 0;text-transform:uppercase}
+.set span small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+#modal p.warn,.warn{color:#ffcf4a;font-size:12px}
+#modal p.small{font-size:12px}
+textarea.code{width:100%;height:84px;resize:none;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:#dfe5ff;
+  font:11px/1.35 ui-monospace,Menlo,monospace;padding:8px;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}
+.selectable{user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default!important}
+.dtag{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(47,181,201,.25);color:#9ff0ff;margin-left:2px}
+.dtag.off{background:rgba(255,255,255,.08);color:#9aa5d8}
+.bar.happy i{background:linear-gradient(90deg,#ffb02e,#34d399)}
+.pskill{font-size:12px;margin-top:6px;background:rgba(255,207,74,.1);border:1px solid rgba(255,207,74,.25);border-radius:10px;padding:5px 9px}
+.pskill small{color:var(--muted)}
+.linkbtn.imp{margin-top:6px;background:rgba(43,209,143,.16);border-color:rgba(43,209,143,.45);color:#c9ffe6}
+.gsave{font-size:12px;color:#ffe7a3;margin:8px 0 6px;text-align:center}
+#guideCopy{flex:0 1 auto;margin:0 auto;padding:9px 18px}

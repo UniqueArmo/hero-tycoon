@@ -76,6 +76,9 @@ function fxTarget(inc) {
     case 4: return {x: p.x, y: G.g[2].y - 4};
     case 5: { const v = fxVillainPos(G, -s, inc); return {x: v.x, y: v.y}; }
     case 6: { const m = fxMeteorPos(G, s, inc); return {x: m.x, y: m.y - 4}; }
+    case 7: { const w = fxWaterSpot(inc); if (w) return {x: w.x, y: w.y - 6}; break; }
+    case 8: { const r = fxRoadSpot(inc) || {x: G.g[2].x + 2 * s, y: G.g[2].y + 9}; return {x: r.x, y: r.y - 6}; }
+    case 10: return {x: p.x + 26 * s, y: p.y - G.bh - 14};
   }
   return {x: p.x, y: p.y - G.bh * 0.82};
 }
@@ -303,7 +306,7 @@ function fxPower(c, i, H, T, dt, st) {
       for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(T.x - 6 + sh, T.y + k * 4); c.lineTo(T.x - 3 + sh, T.y + k * 4 - 1); c.moveTo(T.x + 3 - sh, T.y + k * 4 - 1); c.lineTo(T.x + 6 - sh, T.y + k * 4); c.stroke(); }
       fxGlow(c, H.x, H.y, 7, H0.c2, 0.6);
       break; }
-    case 'mountain': { // Granit – Steinbrocken
+    case 'mountain': { // Asker – Steinbrocken
       for (let k = 0; k < 3; k++) { const u = (tt * 1.2 + k / 3) % 1, x = H.x + dx * u, y = H.y + dy * u - Math.sin(u * Math.PI) * 16, s = 2.6 + fxHash(k) * 1.5;
         c.save(); c.translate(x, y); c.rotate(tt * 5 + k); c.fillStyle = '#8b8f9e'; c.strokeStyle = '#4a4d5a'; c.lineWidth = 0.8;
         c.beginPath(); c.moveTo(-s, -s * 0.4); c.lineTo(-s * 0.3, -s); c.lineTo(s, -s * 0.6); c.lineTo(s * 0.8, s * 0.7); c.lineTo(-s * 0.5, s); c.closePath(); c.fill(); c.stroke();
@@ -428,6 +431,80 @@ function fxPerson(c, x, y, col, wave) {
   c.fillStyle = '#f1c7a1'; c.beginPath(); c.arc(x, y - 7.2, 1.7, 0, TAU); c.fill();
   c.strokeStyle = col; c.lineWidth = 1.1; c.lineCap = 'round'; const w = Math.sin(time * 9 + x) * 0.6;
   c.beginPath(); c.moveTo(x - 1.4, y - 4.6); c.lineTo(x - 3.2, y - 8.2 + (wave ? w * 2 : 4)); c.moveTo(x + 1.4, y - 4.6); c.lineTo(x + 3.2, y - 8.4 - (wave ? w * 2 : -4)); c.stroke();
+}
+
+// ---------------------------------------------------------------- Notrufe der neuen Viertel (ab Version 4.1)
+function fxWaterSpot(inc) { // nächstes Wasserfeld (für den Hai-Alarm), sonst null
+  if (inc._water !== undefined) return inc._water;
+  let best = null, bd = 99;
+  for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const t = tiles[inc.gy + dy] && tiles[inc.gy + dy][inc.gx + dx];
+    if (!t || t.kind !== 'water' || t.pier || t.pierFull || t.deck) continue; const d = Math.hypot(dx, dy * 1.05); if (d < bd) { bd = d; best = t; } }
+  return inc._water = best ? (() => { const q = iso(best.gx + 0.5, best.gy + 0.5); return {x: q.x, y: q.y + 4}; })() : null;
+}
+function fxMiniPlane(c, x, y, rot, I) {
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(1, 4, 15, 4, 0, 0, TAU); c.fill();
+  c.fillStyle = '#d9dee6'; c.beginPath(); c.moveTo(-3, -1); c.lineTo(-8, -10); c.lineTo(-4.5, -10); c.lineTo(3, -1); c.closePath(); c.fill();
+  c.fillStyle = '#f6f8fb'; c.strokeStyle = OUT; c.lineWidth = 0.7; fxRR(c, -14, -3, 27, 6, 3); c.fill(); c.stroke();
+  c.fillStyle = '#2f6fd6'; c.fillRect(-13, 0, 25, 1.3);
+  c.fillStyle = '#26384f'; c.beginPath(); c.ellipse(10.5, -1, 2, 1.3, 0, 0, TAU); c.fill();
+  c.fillStyle = '#2f6fd6'; c.beginPath(); c.moveTo(-13, -2); c.lineTo(-16, -9); c.lineTo(-12.5, -9); c.lineTo(-9, -2); c.closePath(); c.fill();
+  c.fillStyle = '#c9d0da'; c.beginPath(); c.moveTo(-2, 2); c.lineTo(-7, 9); c.lineTo(-4, 9); c.lineTo(3, 2); c.closePath(); c.fill();
+  c.restore();
+}
+function fxNewIncident(c, inc, G, s, I, k, tt, dt) {
+  const p = G.p, rL = G.r, gL = G.g, cx = (rL[0].x + rL[2].x) / 2, cy = (rL[0].y + rL[2].y) / 2;
+  switch (inc.type) {
+    case 7: { // Hai-Alarm: Flosse kreist um einen Schwimmer im Wasser, Alarm-Flagge am Gebäude
+      const w = fxWaterSpot(inc);
+      c.fillStyle = '#ff3b30'; c.strokeStyle = '#6b4a35'; c.lineWidth = 1; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - 18); c.stroke();
+      const fl = Math.sin(time * 6) * 1.5; c.beginPath(); c.moveTo(cx, cy - 18); c.quadraticCurveTo(cx + 6, cy - 17 + fl, cx + 11, cy - 15); c.lineTo(cx, cy - 11); c.closePath(); c.fill();
+      if (!w) break;
+      const a = time * 1.6 + inc.gx, R = 13 * (0.6 + 0.4 * k), fx0 = w.x + Math.cos(a) * R, fy0 = w.y + Math.sin(a) * R * 0.5;
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; c.beginPath(); c.ellipse(w.x, w.y, R, R * 0.5, 0, a - 1.2, a); c.stroke();
+      if (k > 0.15) { // Schwimmer (wird beim Einsatz gerettet)
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(w.x, w.y + 1, 5, 2, 0, 0, TAU); c.fill();
+        c.fillStyle = '#ff6b6b'; c.beginPath(); c.ellipse(w.x, w.y, 4.6, 2.2, 0, 0, TAU); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(w.x, w.y, 2.4, 1.1, 0, 0, TAU); c.fill();
+        c.fillStyle = '#f1c7a1'; c.beginPath(); c.arc(w.x, w.y - 3, 1.8, 0, TAU); c.fill();
+        c.strokeStyle = '#f1c7a1'; c.lineWidth = 1; c.beginPath(); c.moveTo(w.x + 1.5, w.y - 2.5); c.lineTo(w.x + 4, w.y - 6 + Math.sin(time * 9) * 1.5); c.stroke();
+      }
+      c.globalAlpha = k; c.fillStyle = '#5d6f86'; c.strokeStyle = OUT; c.lineWidth = 0.6;
+      const dir = Math.cos(a) > 0 ? -1 : 1; c.beginPath(); c.moveTo(fx0 - 4 * dir, fy0); c.quadraticCurveTo(fx0 - 1 * dir, fy0 - 8, fx0 + 3 * dir, fy0 - 9); c.quadraticCurveTo(fx0 + 1.5 * dir, fy0 - 4, fx0 + 3 * dir, fy0); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.moveTo(fx0 - 6 * dir, fy0 + 0.5); c.lineTo(fx0 + 5 * dir, fy0 + 0.5); c.stroke(); c.globalAlpha = 1;
+      break; }
+    case 8: { // Notlandung: kleines Flugzeug schräg auf der Straße, Rauch, Schaum
+      const R0 = fxRoadSpot(inc) || {x: gL[2].x + 2 * s, y: gL[2].y + 9};
+      fxMiniPlane(c, R0.x, R0.y - 3, -0.18 * s + Math.sin(tt * 2) * 0.02 * I, I);
+      if (I > 0.1) { c.save(); c.globalCompositeOperation = 'lighter'; fxGlow(c, R0.x - 8, R0.y - 4, 12, '#ff7a1a', 0.5 * I); c.restore(); fxFlame(c, R0.x - 8, R0.y - 2, 2.4 * Math.sqrt(I), 8 * I, inc.gx); }
+      fxSmoke(c, R0.x - 6, R0.y - 8, 6, Math.max(0.2, I), true, inc.gx * 9, 14);
+      fxBlueLight(c, R0.x + 18, R0.y + 4, Math.max(0.35, I), inc.gy);
+      c.fillStyle = 'rgba(255,255,255,' + (0.6 * (1 - k)).toFixed(2) + ')'; for (let n = 0; n < 6; n++) { c.beginPath(); c.arc(R0.x - 10 + fxHash(n + inc.gx) * 20, R0.y - 2 + fxHash(n * 5) * 4, 3 + fxHash(n) * 3, 0, TAU); c.fill(); }
+      break; }
+    case 9: { // Laborexplosion: grüner Rauch, Blasen, kaputte leuchtende Fenster
+      c.save(); c.globalCompositeOperation = 'lighter'; fxGlow(c, cx, cy - 4, 34 * Math.max(0.3, I), '#5dff9a', 0.4 * I); c.restore();
+      [[3, 2, 0.3], [2, 1, 0.55]].forEach((q, n) => { const a = gL[q[0]], b = gL[q[1]], wx = fxLerp(a.x, b.x, q[2]), wy = fxLerp(a.y, b.y, q[2]) - G.bh * 0.6;
+        c.fillStyle = 'rgba(40,60,40,.7)'; c.beginPath(); c.moveTo(wx - 3, wy - 3); c.lineTo(wx + 1, wy - 4); c.lineTo(wx + 3, wy + 1); c.lineTo(wx - 1, wy + 3); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(120,255,160,' + (0.7 * I).toFixed(2) + ')'; c.beginPath(); c.arc(wx, wy - 0.5, 1.8, 0, TAU); c.fill(); });
+      for (let n = 0; n < 7; n++) { const ph = (time * 0.5 + n / 7) % 1, r = (4 + ph * 10) * (0.5 + 0.5 * I);
+        c.fillStyle = `rgba(${110 + n * 6},${220 - n * 4},${120},${(0.5 * (1 - ph) * Math.min(1, ph * 5) * I).toFixed(3)})`; c.beginPath(); c.arc(cx + Math.sin(ph * 5 + n) * 4 + ph * 10, cy - 4 - ph * 44, r, 0, TAU); c.fill(); }
+      if (I > 0.2 && Math.random() < dt * 10 * I) fxPart({k: 'dot', x: cx + (Math.random() - 0.5) * 14, y: cy - 4, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 20, g: -10, t: 0.8, c: Math.random() < 0.5 ? '#9dffc0' : '#e2ffe9', s: 1.6});
+      break; }
+    case 10: { // Raketen-Fehlstart: Rakete trudelt über dem Gebäude, Funken und Rauchspirale
+      const ang = (1 - k) * 0 + Math.sin(tt * 2.2) * 0.6 * k, ox = p.x + 26 * s + Math.sin(tt * 1.7) * 6 * k, oy = p.y - G.bh - 14 + Math.cos(tt * 2.3) * 4 * k + (1 - k) * 8;
+      for (let n = 0; n < 8; n++) { const ph = (time * 0.7 + n / 8) % 1, a2 = ph * 7 + n;
+        c.fillStyle = `rgba(230,232,238,${(0.55 * (1 - ph) * Math.min(1, ph * 6) * I).toFixed(3)})`; c.beginPath(); c.arc(ox + Math.cos(a2) * ph * 14, oy + 10 + ph * 26, 3 + ph * 7, 0, TAU); c.fill(); }
+      c.save(); c.translate(ox, oy); c.rotate(ang);
+      if (I > 0.1) { c.save(); c.globalCompositeOperation = 'lighter'; fxGlow(c, 0, 12, 10, '#ffb347', 0.8 * I); c.fillStyle = 'rgba(255,220,140,.95)'; c.beginPath(); c.moveTo(-2, 8); c.quadraticCurveTo(0, 8 + 12 * I * (1 + Math.sin(time * 40) * 0.2), 2, 8); c.fill(); c.restore(); }
+      c.fillStyle = '#f6f8fb'; c.strokeStyle = OUT; c.lineWidth = 0.7; fxRR(c, -2.6, -8, 5.2, 16, 2); c.fill(); c.stroke();
+      c.fillStyle = '#e8573f'; c.beginPath(); c.moveTo(-2.6, -7); c.quadraticCurveTo(0, -15, 2.6, -7); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-2.6, 4); c.lineTo(-5.5, 9); c.lineTo(-2.6, 8); c.closePath(); c.fill(); c.beginPath(); c.moveTo(2.6, 4); c.lineTo(5.5, 9); c.lineTo(2.6, 8); c.closePath(); c.fill();
+      c.fillStyle = '#3a7bd5'; c.beginPath(); c.arc(0, -2, 1.3, 0, TAU); c.fill();
+      c.restore();
+      if (I > 0.2 && Math.random() < dt * 16 * I) fxPart({k: 'dot', x: ox, y: oy + 8, vx: (Math.random() - 0.5) * 70, vy: Math.random() * 40, g: 160, t: 0.5, c: Math.random() < 0.5 ? '#ffd23f' : '#ff8a3d', s: 1.1});
+      break; }
+    default: return false;
+  }
+  return true;
 }
 
 function fxIncident(c, inc, dt) {
@@ -603,6 +680,28 @@ function fxIncident(c, inc, dt) {
       // Funken-Feuer am Haus
       if (heat > 0.2) { const a = gL[s < 0 ? 1 : 3], b = gL[2]; fxFlame(c, fxLerp(a.x, b.x, 0.5), fxLerp(a.y, b.y, 0.5) - 2, 3 * heat, 10 * heat, inc.gx); }
       break; }
+    default: { // neue/unbekannte Notruf-Art: Warnlicht, Funken, Rauch, Schild
+      if (fxNewIncident(c, inc, G, s, I, k, tt, dt)) break;
+      const cx = (rL[0].x + rL[2].x) / 2, cy = (rL[0].y + rL[2].y) / 2;
+      const ra = time * 5 + inc.gx;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      fxGlow(c, cx, cy - 4, 30 * Math.max(0.3, I), '#ffb020', 0.35 * Math.max(0.3, I));
+      c.fillStyle = fxRgba('#ffc84a', 0.3 * Math.max(0.3, I)); c.beginPath(); c.moveTo(cx, cy - 4); c.arc(cx, cy - 4, 34, ra, ra + 0.45); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(cx, cy - 4); c.arc(cx, cy - 4, 34, ra + Math.PI, ra + Math.PI + 0.45); c.closePath(); c.fill();
+      c.restore();
+      c.fillStyle = '#5a4a2a'; c.fillRect(cx - 2.4, cy - 3, 4.8, 2.4);
+      c.fillStyle = Math.sin(time * 10) > 0 ? '#ffd23f' : '#ff9f1a'; c.beginPath(); c.ellipse(cx, cy - 4.6, 2.6, 2.2, 0, Math.PI, 0); c.fill();
+      fxSmoke(c, cx + 4, cy - 6, 4, Math.max(0.2, I), false, inc.gx * 5 + inc.gy, 10);
+      if (I > 0.2 && Math.random() < dt * 14 * I) fxPart({k: 'dot', x: cx + (Math.random() - 0.5) * 10, y: cy - 2, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 40, g: 220, t: 0.45, c: Math.random() < 0.5 ? '#ffd23f' : '#ffffff', s: 1});
+      // Warnschild mit Symbol der Notruf-Art
+      const T0 = TYPES && TYPES[inc.type], bob = Math.sin(time * 3 + inc.gx) * 1.5, sx = cx + 18 * s, sy = cy - 18 + bob;
+      c.globalAlpha = Math.min(1, 0.3 + I);
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.moveTo(sx, sy - 9); c.lineTo(sx + 9, sy + 7); c.lineTo(sx - 9, sy + 7); c.closePath(); c.fill();
+      c.fillStyle = '#ffd23f'; c.strokeStyle = '#1a1d2e'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(sx, sy - 10); c.lineTo(sx + 9, sy + 6); c.lineTo(sx - 9, sy + 6); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#1a1d2e'; c.font = '900 8px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (T0 && T0.icon) { c.font = '7px sans-serif'; c.fillText(T0.icon, sx, sy + 1.5); } else c.fillText('!', sx, sy + 1.5);
+      c.globalAlpha = 1;
+      break; }
   }
   c.restore();
 }
@@ -742,7 +841,7 @@ Game.on('solved', ({inc, hero, value}) => {
   const G = fxIncGeo(inc), p = G.p, top = p.y - G.bh, H0 = HEROES[hero];
   if (pops.length > FX_MAX_POPS) pops.splice(0, pops.length - FX_MAX_POPS);
   pops.push({kind: 'pts', wx: p.x, wy: top - 34, text: '+' + fmt(value), t: 1.6, t0: 1.6});
-  const ppl = TYPES[inc.type].ppl;
+  const ppl = (TYPES[inc.type] && TYPES[inc.type].ppl) || 1;
   pops.push({kind: 'ppl', wx: p.x, wy: top - 12, text: '+' + fmt(ppl) + ' gerettet', n: ppl, t: 1.9, t0: 1.9, delay: 0.25});
   fxConfetti(p.x, top - 8, ['#ffd23f', '#ffffff', H0.c1, H0.c2, '#ff6bd6'], 22);
   fxRing(p.x, p.y, H0.c2, 6, 40, 0.7, 3); fxRing(p.x, p.y, '#ffffff', 4, 26, 0.5, 2);
@@ -753,7 +852,7 @@ Game.on('buy', e => {
   if (e.kind === 'room') { const slot = HQ_SLOTS[ROOMS.indexOf(e.room)]; p = iso(C + slot[0] + 0.5, C + slot[1] + 0.5); p.y -= 18; c = e.room.color; }
   else if (e.kind === 'recruit' || e.kind === 'train') { p = iso(HQ_POS.x, HQ_POS.y); p.y -= 60; c = HEROES[e.hero].c2; }
   else if (e.kind === 'gear') { p = iso(HQ_POS.x, HQ_POS.y); p.y -= 50; c = '#7cf0ff'; }
-  else if (e.kind === 'district') { const cc = [[C, C], [C + 8, C], [C, C + 8], [C - 8, C], [C, C - 8]][e.district]; p = iso(cc[0] + 0.5, cc[1] + 0.5); p.y -= 20; }
+  else if (e.kind === 'district') { const cc = (typeof DISTRICT_CENTER !== 'undefined' && DISTRICT_CENTER[e.district]) || [C, C]; p = iso(cc[0] + 0.5, cc[1] + 0.5); p.y -= 20; }
   if (!p) return;
   const big = e.kind === 'recruit' || e.kind === 'district';
   fxSparkle(p.x, p.y, c, big ? 22 : 12, big ? 60 : 34);

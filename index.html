@@ -14,8 +14,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Hero Tycoon – Heldenzentrale</title>
-<link rel="stylesheet" href="style.css?v=4">
-<link rel="stylesheet" href="features.css?v=4">
+<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="features.css?v=41">
+<link rel="stylesheet" href="minigames.css?v=41">
 </head>
 <body>
 <canvas id="map"></canvas>
@@ -84,6 +85,7 @@
     <div id="startStats" class="startStats"></div>
     <button id="playBtn" class="bigbtn">▶ Spielen</button>
     <button id="installBtn" class="linkbtn hidden">📲 Als App installieren = echtes Vollbild</button>
+    <button id="importBtn" class="linkbtn imp hidden"></button>
   </div>
   <div class="ver" id="verTag"></div>
 
@@ -128,6 +130,8 @@
           <b><i>3</i> Vom Home-Bildschirm starten</b><small><span class="up">= echtes Vollbild</span> im Querformat</small>
         </div>
       </div>
+      <div id="guideSave"><p class="gsave">💾 Wichtig: Safari und die App haben <b>getrennten Speicher</b>. Kopiere zuerst deinen Spielstand und füge ihn in der App beim Start ein.</p>
+      <div class="btnrow"><button id="guideCopy" class="primary">📋 Spielstand kopieren</button></div></div>
       <div class="btnrow"><button id="guideClose">Trotzdem im Browser spielen</button><button id="guideOk" class="primary hidden">Alles klar</button></div>
     </div>
   </div>
@@ -135,17 +139,19 @@
 
 <div id="rotate"><div><div class="phone">📱</div><p>Bitte das Handy quer halten</p></div></div>
 
-<script src="core.js?v=4"></script>
-<script src="data.js?v=4"></script>
-<script src="art.js?v=4"></script>
-<script src="map.js?v=4"></script>
-<script src="logic.js?v=4"></script>
-<script src="fx.js?v=4"></script>
-<script src="incidents.js?v=4"></script>
-<script src="render.js?v=4"></script>
-<script src="ui.js?v=4"></script>
-<script src="audio.js?v=4"></script>
-<script src="features.js?v=4"></script>
-<script src="main.js?v=4"></script>
+<script src="core.js?v=41"></script>
+<script src="data.js?v=41"></script>
+<script src="art.js?v=41"></script>
+<script src="map.js?v=41"></script>
+<script src="logic.js?v=41"></script>
+<script src="fx.js?v=41"></script>
+<script src="incidents.js?v=41"></script>
+<script src="render.js?v=41"></script>
+<script src="ui.js?v=41"></script>
+<script src="audio.js?v=41"></script>
+<script src="features.js?v=41"></script>
+<script src="minigames.js?v=41"></script>
+<script src="arcade.js?v=41"></script>
+<script src="main.js?v=41"></script>
 </body>
 </html>

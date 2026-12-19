@@ -13,8 +13,10 @@ const FEAT = {banner: [], bannerT: 0, chkT: 0, hitPops: [], arrows: []};
 
 // ======================================================================= Aufträge
 const QUEST_KINDS = {
-  type:     {icon: q => TYPES[q.k].icon, text: q => `${['Rette', 'Hilf bei', 'Stoppe', 'Lösche', 'Hilf bei', 'Stoppe', 'Verhindere'][q.k]} ${q.goal} × ${TYPES[q.k].name}`,
-             val: q => S.stats.byType[q.k] - q.base},
+  type:     {icon: q => TYPES[q.k].icon, text: q => `${TYPES[q.k].verb || ['Rette', 'Hilf bei', 'Stoppe', 'Lösche', 'Hilf bei', 'Stoppe', 'Verhindere'][q.k] || 'Löse'} ${q.goal} × ${TYPES[q.k].name}`,
+             val: q => (S.stats.byType[q.k] || 0) - q.base},
+  cheer:    {icon: () => '📣', text: q => `Feuere deine Helden ${q.goal}-mal an`, val: q => (S.stats.cheers || 0) - q.base},
+  skill:    {icon: q => SKILLS[q.k].icon, text: q => `Fertigkeit „${SKILLS[q.k].name}“ (${HEROES[q.k].name}) auf Stufe ${q.goal}`, val: q => S.heroes[q.k].sk || 0, abs: true},
   solve:    {icon: () => '🚨', text: q => `Löse ${q.goal} Notrufe`, val: q => S.solved - q.base},
   big:      {icon: () => '🚧', text: q => q.goal > 1 ? `Schließe ${q.goal} Großeinsätze ab` : 'Schließe einen Großeinsatz ab', val: q => S.stats.big - q.base},
   boss:     {icon: () => '👊', text: () => 'Besiege einen Schurken', val: q => S.stats.boss - q.base},
@@ -22,7 +24,8 @@ const QUEST_KINDS = {
   room:     {icon: q => ROOMS[q.k].icon, text: q => q.goal === 1 ? `Baue: ${ROOMS[q.k].name}` : `Baue ${ROOMS[q.k].name} auf Stufe ${q.goal} aus`, val: q => S.rooms[ROOMS[q.k].id], abs: true},
   train:    {icon: () => '🏋️', text: q => `Trainiere ${HEROES[q.k].name} auf Stufe ${q.goal}`, val: q => S.heroes[q.k].lvl, abs: true},
   recruit:  {icon: () => '🦸', text: q => `Rekrutiere ${HEROES[q.goal - 1] ? HEROES[q.goal - 1].name : 'einen Helden'}`, val: () => ownedCount(), abs: true},
-  district: {icon: () => '🏙️', text: q => `Schütze das Viertel ${DISTRICTS[q.goal - 1].name}`, val: () => unlockedDistricts(), abs: true},
+  district: {icon: q => (DISTRICTS[q.k] && DISTRICTS[q.k].icon) || '🏙️', text: q => `Schütze das Viertel ${(DISTRICTS[q.k] || DISTRICTS[q.goal - 1]).name}`,
+             val: q => DISTRICTS[q.k] ? (S.districts[q.k] ? q.goal : Math.min(q.goal - 1, unlockedDistricts())) : unlockedDistricts(), abs: true},
   gear:     {icon: q => GEAR[q.k].icon, text: q => `Kaufe: ${GEAR[q.k].name}`, val: q => S.gear[GEAR[q.k].id] ? 1 : 0, abs: true},
 };
 const questVal = q => Math.max(0, Math.min(q.goal, QUEST_KINDS[q.kind].val(q)));
@@ -45,7 +48,7 @@ function genQuest() {
   const types = TYPES.map((_, k) => k).filter(typeUnlocked);
   let maxM = 1; DISTRICTS.forEach((D, k) => { if (S.districts[k]) maxM = Math.max(maxM, D.mult); });
   if (!active.includes('type')) add(3, () => { const k = types[Math.max(0, types.length - 1 - Math.floor(Math.random() * Math.min(3, types.length)))];
-    const goal = Math.round([8, 7, 6, 5, 5, 4, 3][k] * tier); return mkQuest('type', k, goal, TYPES[k].rew * Math.sqrt(maxM) * ptsMult() * goal * 0.6 + u * 2); });
+    const goal = Math.round(([8, 7, 6, 5, 5, 4, 3][k] || 4) * tier); return mkQuest('type', k, goal, TYPES[k].rew * Math.sqrt(maxM) * ptsMult() * goal * 0.6 + u * 2); });
   if (!active.includes('solve')) add(2, () => { const goal = Math.round(12 * tier); return mkQuest('solve', 0, goal, u * goal * 0.4); });
   if (!active.includes('big') && bigReady() && bigChoices().length) add(2, () => { const goal = Math.random() < 0.6 ? 1 : 2; return mkQuest('big', 0, goal, u * 15 * goal); });
   if (!active.includes('boss') && bossReady()) add(1.5, () => mkQuest('boss', 0, 1, u * 20));
@@ -63,8 +66,13 @@ function genQuest() {
   if (!active.includes('recruit') && ownedCount() < HEROES.length) {
     const nx = ownedCount(); add(ownedCount() < capacity() ? 2.5 : 1, () => mkQuest('recruit', nx, nx + 1, Math.max(u * 8, RECRUIT[nx] * 0.12)));
   }
+  if (!active.includes('cheer') && S.solved >= 15) add(1, () => { const goal = Math.round(15 * Math.min(tier, 3)); return mkQuest('cheer', 0, goal, u * 4); });
+  if (!active.includes('skill')) {
+    const hs = S.heroes.map((h, i) => i).filter(i => S.heroes[i].own && skillReady(i));
+    if (hs.length) add(1.5, () => { const i = hs.sort((a, b) => skillCost(a) - skillCost(b))[0]; return mkQuest('skill', i, skillLvl(i) + 1, Math.max(u * 6, skillCost(i) * 0.15)); });
+  }
   if (!active.includes('district')) {
-    const nx = S.districts.indexOf(false);
+    const nx = DISTRICT_ORDER.find(k => !S.districts[k]);
     if (nx > 0 && S.eraTotal >= DISTRICTS[nx].cost * 0.15) add(1.5, () => mkQuest('district', nx, unlockedDistricts() + 1, DISTRICTS[nx].cost * 0.12));
   }
   if (!active.includes('gear')) {
@@ -100,6 +108,9 @@ function statVal(st) {
     case 'roomsBuilt': return ROOMS.filter(r => S.rooms[r.id] > 0).length;
     case 'gearOwned': return GEAR.filter(g => S.gear[g.id]).length;
     case 'maxLvl': return Math.max(...S.heroes.map(h => h.own ? h.lvl : 0));
+    case 'cheers': return S.stats.cheers || 0;
+    case 'maxSkill': return Math.max(...S.heroes.map(h => h.own ? h.sk || 0 : 0));
+    case 'maxHappy': return Math.max(...S.districts.map((u, k) => u ? Math.round(happyOf(k)) : 0));
   }
   if (st.startsWith('type')) return S.stats.byType[+st.slice(4)] || 0;
   return 0;
@@ -367,25 +378,39 @@ Game.on('drawWorld', ({ctx: c}) => {
 });
 
 // ======================================================================= Bildschirm: Boss-Leiste, Pfeile, Tippen
-function edgeArrow(c, sx, sy, color, icon, target) {
-  const m = 34, top = 60, cx = W / 2, cy = H / 2;
-  if (sx > m && sx < W - m && sy > top && sy < H - m) return;
-  const dx = sx - cx, dy = sy - cy, k = Math.min((W / 2 - m) / Math.abs(dx || 1e-6), (H / 2 - m - 10) / Math.abs(dy || 1e-6));
-  const ax = clamp(cx + dx * k, m, W - m), ay = clamp(cy + dy * k, top, H - m), a = Math.atan2(dy, dx);
-  const pu = 1 + 0.08 * Math.sin(time * 6);
+function edgeArrow(c, sx, sy, color, icon, target, urgent) {
+  const A = typeof safeArea === 'function' ? safeArea() : {top: 60, right: 0, dockR: 0, dockTop: H};
+  const m = 24, L = m, Rr = W - A.right - m, T = A.top + 18, B = H - m;
+  if (sx > L && sx < Rr && sy > T && sy < B) return;
+  const cx = (L + Rr) / 2, cy = (T + B) / 2, dx = sx - cx, dy = sy - cy;
+  const k = Math.min((Rr - cx) / Math.abs(dx || 1e-6), (B - cy) / Math.abs(dy || 1e-6));
+  let ax = clamp(cx + dx * k, L, Rr), ay = clamp(cy + dy * k, T, B);
+  if (ax < A.dockR && ay > A.dockTop - 20) { if (A.dockTop - 22 - ay > A.dockR + 20 - ax || A.dockR + 20 > Rr) ay = A.dockTop - 22; else ax = A.dockR + 20; }
+  // nicht übereinander: etwas verschieben, wenn schon ein Pfeil da ist
+  const side = ax <= L + 0.5 || ax >= Rr - 0.5;
+  for (let n = 0; n < 8 && FEAT.arrows.some(o => Math.hypot(o.x - ax, o.y - ay) < 34); n++) {
+    if (side) ay = clamp(ay + (ay < cy ? 36 : -36), T, B); else ax = clamp(ax + (ax < cx ? 36 : -36), L, Rr);
+  }
+  const a = Math.atan2(sy - ay, sx - ax);
+  const pu = 1 + (urgent ? 0.14 : 0.08) * Math.sin(time * (urgent ? 10 : 6)), R0 = (target.small ? 14 : 17) * pu;
   c.save(); c.translate(ax, ay);
-  c.fillStyle = color; c.beginPath(); c.arc(0, 0, 17 * pu, 0, Math.PI * 2); c.fill();
-  c.rotate(a); c.beginPath(); c.moveTo(25 * pu, 0); c.lineTo(15, -8); c.lineTo(15, 8); c.closePath(); c.fill(); c.rotate(-a);
-  c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 17 * pu, 0, Math.PI * 2); c.stroke();
-  c.font = '16px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(icon, 0, 1);
+  c.fillStyle = color; c.beginPath(); c.arc(0, 0, R0, 0, Math.PI * 2); c.fill();
+  c.rotate(a); c.beginPath(); c.moveTo(R0 + 8, 0); c.lineTo(R0 - 2, -7); c.lineTo(R0 - 2, 7); c.closePath(); c.fill(); c.rotate(-a);
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R0, 0, Math.PI * 2); c.stroke();
+  c.font = (target.small ? 13 : 16) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(icon, 0, 1);
   c.restore();
   FEAT.arrows.push({x: ax, y: ay, target});
 }
 Game.on('drawScreen', ({ctx: c, dt}) => {
   FEAT.arrows.length = 0;
   // Pfeile zu Großeinsätzen außerhalb des Bildschirms
-  incidents.forEach(inc => { if (inc.big && inc.team.length < inc.need) { const p = iso(inc.gx + 0.5, inc.gy + 0.5), s = toScreen(p.x, p.y - 40);
+  incidents.forEach(inc => { if (inc.big && inc.team.length < inc.need && !inc._vis) { const p = iso(inc.gx + 0.5, inc.gy + 0.5), s = toScreen(p.x, p.y - 40);
     edgeArrow(c, s.x, s.y, '#e0762f', BIG[inc.bi].icon, {x: inc.gx + 0.5, y: inc.gy + 0.5}); } });
+  // Pfeile zu normalen offenen Notrufen außerhalb (höchstens 4, die dringendsten)
+  incidents.filter(inc => !inc.big && inc.hero < 0 && inc._vis === false).sort((a, b) => a.life - b.life).slice(0, 4).forEach(inc => {
+    const p = iso(inc.gx + 0.5, inc.gy + 0.5), s = toScreen(p.x, p.y - 30), urgent = inc.life < 12;
+    edgeArrow(c, s.x, s.y, urgent ? '#e2414f' : 'rgba(40,52,110,.92)', TYPES[inc.type].icon, {x: inc.gx + 0.5, y: inc.gy + 0.5, small: true}, urgent);
+  });
   if (boss) {
     const b = boss, V = VILLAINS[b.v], p = iso(b.x, b.y), s = toScreen(p.x, p.y - 26 * 1.35 - 8);
     b.sx = s.x; b.sy = s.y; b.sr = Math.max(34, 44 * zoom);
@@ -418,7 +443,8 @@ Game.on('drawScreen', ({ctx: c, dt}) => {
 });
 Game.tapHandlers.push((x, y) => {
   // Pfeil am Rand: Kamera hinbewegen
-  for (const a of FEAT.arrows) if (Math.hypot(x - a.x, y - a.y) < 26) { const p = iso(a.target.x, a.target.y); cam.x = p.x; cam.y = p.y - 20; return true; }
+  for (const a of FEAT.arrows) if (Math.hypot(x - a.x, y - a.y) < 26) { const p = iso(a.target.x, a.target.y);
+    if (typeof focusWorld === 'function') focusWorld(p.x, p.y - 30); else { cam.x = p.x; cam.y = p.y - 20; } return true; }
   if (boss && boss.sx != null && Math.hypot(x - boss.sx, y - boss.sy) < boss.sr) { tapBoss(); return true; }
   return false;
 });

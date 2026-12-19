@@ -3,7 +3,7 @@
 const HEROES = [
   {name:'Volta',      power:'Elektrizität', job:'Stromausfall beheben',    cost:4,           r:1.07, time:1,    rev:1,
    c1:'#ffd23f', c2:'#1fb6c9', skin:'#f1c7a1', hair:'spiky',  hc:'#2b2f6b', mask:'#1a1f4d', emblem:'bolt'},
-  {name:'Granit',     power:'Steinhaut',    job:'Einsturz abstützen',      cost:60,          r:1.15, time:3,    rev:60,
+  {name:'Asker',      power:'Steinhaut',    job:'Einsturz abstützen',      cost:60,          r:1.15, time:3,    rev:60,
    c1:'#a3a7b8', c2:'#e0762f', skin:'#8d6e63', hair:'helmet', hc:'#6b6f80', mask:null,      emblem:'mountain'},
   {name:'Aqualis',    power:'Wasser',       job:'Hafenbrand löschen',      cost:720,         r:1.14, time:6,    rev:540,
    c1:'#2f8cff', c2:'#3de0d0', skin:'#e7b993', hair:'long',   hc:'#0f3b7a', mask:'#0b2d63', emblem:'wave'},

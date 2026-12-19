@@ -21,6 +21,7 @@ function frame(now) {
 }
 
 load();
+initStart();
 buildMap(); spawnCars(); resize();
 if (R('leitstelle') > 0) {
   const away = (Date.now() - S.last) / 1000;

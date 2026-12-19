@@ -95,3 +95,53 @@ Helden am Schurken: `rt[i].inc === boss`, kreisen um ihn (`st: 'work'`). Zeichnu
 - **map.js**: zusätzlich `smokers`, `beacons`, `fountains`, `peds`, `boats`, `CPAL`, `cpick`; Flächenart `plaza`.
 - **fx.js**: private Hilfsfelder am Notruf `_road`, `_boom`.
 - **audio.js**: Klang `click`; weitere Gameplay-Ereignisse sind auf vorhandene Klänge gelegt.
+
+## Version 4.1 – Vertrag für die größere Karte
+
+- Neue Viertel werden **hinten an `DISTRICTS` angehängt** (Index 0–4 bleiben unverändert!):
+  5 = Strandpromenade, 6 = Flughafen, 7 = Uni-Campus, 8 = Raumfahrtzentrum.
+- `data.js` (Gameplay) liefert dafür `name, cost, mult, wall, wall2, roof` (+ evtl. weitere Spielfelder).
+  `map.js/render.js` (Karte) bestimmen Lage (`districtOf`) und Aussehen; das Zentrum der Karte bleibt die Zentrale.
+- `N`/`C` dürfen größer werden. Alles Laufzeit-Relevante leitet sich von `C` ab (`HQ_POS`, `HQ_SLOTS`).
+- **Spielstand ist heilig:** `SAVE_KEY` bleibt `herotycoon_v2`. Laden nur ergänzend (fehlende Felder = Standardwert,
+  `S.districts` wird auf `DISTRICTS.length` mit `false` aufgefüllt). Niemals localStorage leeren oder einen
+  geladenen Stand durch einen frischen ersetzen, wenn das Laden fehlschlägt.
+
+## Version 4.1 – Gameplay & UI (Nachträge)
+
+**data.js**: `GAME_VERSION` (= `UI_VERSION`), `BACKUP_KEY`, `SAVE_KEYS` (Schlüssel für Export), `DISTRICT_ORDER` (Viertel nach Preis),
+`DISTRICTS[k].icon`, `DISTRICTS[k].special` (Viertel-Notruf-Art). `TYPES[k].d` = Notruf-Art kommt **nur** in Viertel `d` vor
+(7 Hai-Alarm/Strand, 8 Notlandung/Flughafen, 9 Laborexplosion/Uni, 10 Raketen-Fehlstart/Raumfahrt), `TYPES[k].verb` (Auftragstext).
+Neue `GEAR` (hinten): `fins, crane, hazmat, antigrav` (schalten 7–10 frei), `scanner` (Notrufe +50 % länger), `drones` (Anfeuern ×2).
+Neue `BIG` 7–10 (nur im passenden Viertel). `SKILLS[i]` (Spezialgebiet je Held), `SKILL_LVL`, `SKILL_SPEED`, `SKILL_PTS`, `HAPPY`.
+
+**logic.js**
+- Speichern: `SaveGuard {blocked, reason, rescueKey, loaded, backedUp}`. `save()` schreibt nichts, solange `blocked`.
+  `load()` → bei unlesbarem Stand Kopie nach `herotycoon_v2_rescue_<datum>` und `blocked = true` (nie überschreiben).
+  `mergeSave(d)` mischt jeden alten Stand ergänzend ein. Ein frisch begonnener Stand überschreibt nie einen größeren gespeicherten.
+  `autoBackup` (einmal pro Tag/Version) → `herotycoon_v2_backup` (+ `_info`, vorige → `_backup_prev`).
+  `listBackups()`, `safetyCopy(tag)` (`_before_import`, `_before_reset`, `_before_restore`), `restoreSave(key)`, `resetSave()`,
+  `exportCode()` (`HT1-` + Base64-JSON aller `SAVE_KEYS`), `parseCode(code)`, `importCode(parsed)`, `isFreshState()`.
+  Nach `restoreSave/resetSave/importCode` ist Speichern blockiert → die UI lädt die Seite neu.
+- `S.happy[d]` (0–100, Start 50) – Zufriedenheit je Viertel, `happyOf`, `happyMult` (×0,9 … ×1,2), `addHappy`.
+- `S.heroes[i].sk` (0–2) – Fertigkeitsstufe. `isSpecial(i, t)`, `skillLvl`, `skillCost`, `skillReady`, `buySkill(i)` (Ereignis `buy` mit `kind: 'skill'`).
+  `freeHero(t)` bevorzugt Spezialisten. `workTime`/`reward` berücksichtigen Fertigkeit und Zufriedenheit.
+- `S.stats.cheers`, `cheer(inc)` – Anfeuern (−8 % Restzeit, mit Drohnen −16 %).
+- `typeGear(t)` (Ausrüstung vorhanden) vs. `typeUnlocked(t)` (Ausrüstung **und** Viertel). `unitValue()` = zweitbeste freigeschaltete Art.
+- Einstieg: solange `S.solved < 10`, kommen Notrufe nah an der Zentrale. `distBoost()` begrenzt den Notruf-Zuwachs durch Viertel.
+
+**Ereignisse (neu)**: `cheer {inc, hero}` – Spieler hat einen arbeitenden Helden angefeuert. `buy` kann `kind: 'skill'` (`hero`, `level`) haben.
+
+**Notruf-Objekt**: zusätzliche (Bildschirm-)Felder `_vis` (Gebäude sichtbar?), `_sx/_sy` (Blasenmitte, eingeklemmt) – von incidents.js gesetzt.
+`bubbles[]` enthält jetzt auch laufende Einsätze (`busy: true`) – Tipp darauf = anfeuern.
+
+**incidents.js**: `safeArea()` (freie Fläche: `top` unter HUD, `dockR/dockTop` Leiste, `right` Panel/Werkzeugspalte), `onScreen`, `clampBubble`.
+Blasen werden nie unter HUD/Leiste gezeichnet; Notrufe außerhalb → Randpfeile (features.js, max. 4 + Großeinsätze + Schurke).
+
+**ui.js**: Räume auf der Karte – `roomAt(x, y)`, `roomScreen(k, z)`, `openRoomPop(k)` (Kontextfenster `#roomPop`, bleibt offen, folgt der Kamera).
+Einstellungen „💾 Spielstand“: Export/Import/Sicherung wiederherstellen/Zurücksetzen (doppelt bestätigt). `initStart()` wird von main.js **nach** `load()` aufgerufen.
+iPhone-Anleitung: Knopf „📋 Spielstand kopieren“; Startbildschirm mit leerem Stand: „📥 Spielstand-Code einfügen“.
+`#modal` liegt jetzt über dem Startbildschirm (z-index 70).
+
+**Offen (für die Karte)**: `HQ_SLOTS` hat 7 Plätze – neue Räume gibt es deshalb in 4.1 nicht. Falls später Räume dazukommen,
+braucht die Zentrale weitere Slots (Index = ROOMS-Index).

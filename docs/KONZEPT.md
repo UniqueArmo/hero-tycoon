@@ -23,9 +23,10 @@ Statt Geld bekommst du **Heldenpunkte ⭐**. Die investierst du, um noch mehr he
 | 🚀 Hangar | Helden fliegen schneller |
 | 📻 Funkturm | mehr Notrufe gleichzeitig |
 | 🧪 Labor | mehr Heldenpunkte |
-| 🧰 Ausrüstung | Erste-Hilfe-Koffer, Fesselseil, Löschanzug, Rettungsboot, Energieschild, Gravitationsstrahler schalten neue Notruf-Arten frei; dazu Jetpacks und Funkhelme |
+| 🧰 Ausrüstung | Erste-Hilfe-Koffer, Fesselseil, Löschanzug, Rettungsboot, Energieschild, Gravitationsstrahler schalten neue Notruf-Arten frei; dazu Jetpacks und Funkhelme. Ab 4.1: Rettungsschwimmer-Set, Tragflächen-Greifer, Chemie-Schutzanzug, Antigrav-Kapsel (Viertel-Notrufe), Notruf-Scanner (+50 % Zeit), Helfer-Drohnen (Anfeuern ×2) |
 | 🦸 Helden | 10 eigene Helden (Volta … Omen), rekrutieren und trainieren |
-| 🏙️ Viertel | Altstadt → Hafen → Industriegebiet → Villenviertel → Hochhausviertel (×2 … ×16 ⭐) |
+| 🏙️ Viertel | Altstadt → Hafen → Industriegebiet → Strandpromenade → Villenviertel → Flughafen → Hochhausviertel → Uni-Campus → Raumfahrtzentrum (×1 … ×64 ⭐) |
+| 🎓 Fertigkeiten | Jeder Held ist Spezialist für 2 Notruf-Arten. Stufe 1 (ab Level 5): +60 % Tempo, Stufe 2 (ab Level 12): +150 % Tempo und +50 % ⭐ |
 
 ## Großeinsätze, Schurken, Aufträge (Version 3)
 
@@ -44,7 +45,29 @@ Statt Geld bekommst du **Heldenpunkte ⭐**. Die investierst du, um noch mehr he
 - **Neue Ära** ⏳ (ab 100 Mio ⭐ in einer Ära): alles auf Anfang, dafür Ruhm 🌟 (+10 % ⭐ je Punkt, für immer).
   Erfolge, Ränge, Ruhm und Statistik bleiben.
 
+## Version 4.1 – größere Stadt & mehr Möglichkeiten
+
+- **4 neue Viertel** mit eigenen Notrufen (kommen nur dort vor, ca. jeder zweite Notruf im Viertel):
+  🏖️ Strandpromenade (400 Tsd ⭐, ×6) – 🦈 Hai-Alarm · ✈️ Flughafen (20 Mio, ×12) – 🛬 Notlandung ·
+  🎓 Uni-Campus (800 Mio, ×32) – ⚗️ Laborexplosion · 🛰️ Raumfahrtzentrum (12 Mrd, ×64) – 🚀 Raketen-Fehlstart.
+  Strand und Flughafen schließen die großen Preislücken der alten Kette, Uni und Raumfahrt verlängern das Spiel nach dem
+  Hochhausviertel (meist erst nach einer Neuen Ära erreichbar). Dazu 4 neue Großeinsätze (⛴️ 🛫 ⚛️ 👩‍🚀).
+- **Fertigkeiten** 🎓: Spezialisten werden automatisch zu „ihren“ Notrufen geschickt.
+- **Zufriedenheit** 😊 je Viertel: Rettungen +1 (Großeinsatz +4, Schurke +10), verpasst −4 (Großeinsatz −8, Schurke entkommt −10).
+  0 % → ×0,9 ⭐, 50 % → ×1,05, 100 % → ×1,2.
+- **Anfeuern** 💪: Blase eines arbeitenden Helden antippen = −8 % Restzeit (mit Helfer-Drohnen −16 %).
+- **Räume direkt auf der Karte**: Raum oder „+“-Bauplatz antippen → kleines Fenster am Gebäude (Wirkung jetzt → danach, Bauen/Ausbauen).
+- **Notrufe nie verdeckt**: Blasen bleiben unter dem HUD und über der Leiste; Notrufe außerhalb → Pfeile am Rand (antippen = hinschwenken).
+- **Spielstand-Schutz**: automatische Sicherung (täglich/pro Version), Export/Import als Code (Safari ↔ Home-Bildschirm-App),
+  Sicherung wiederherstellen, Zurücksetzen nur doppelt bestätigt und mit Sicherung, beschädigter Stand wird nie überschrieben.
+- **Schnellerer Einstieg**: erste Notrufe nah an der Zentrale, Fluggeschwindigkeit +17 %, zweiter Held 30 ⭐ (vorher 40).
+
 ## Balance (Simulation, aktiver Spieler)
+
+Version 4.1 (Simulation mit 9 Vierteln): zweiter Held ≈ 35 s · Hafen ≈ 11 min · Industriegebiet ≈ 25 min · Strand ≈ 37 min ·
+Villenviertel ≈ 48 min · Flughafen ≈ 1 h 30 · Hochhausviertel ≈ 1 h 50 · Neue Ära möglich ≈ 1 h 45 · Uni-Campus ≈ 5 h 30 (ohne Neue Ära).
+
+Version 4.0:
 
 Hafen ≈ 12 min · Industriegebiet ≈ 26 min · Villenviertel ≈ 1 h 10 · Gravitationsstrahler ≈ 1 h 30 · Hochhausviertel ≈ 3 h ·
 erste Neue Ära ≈ 2 h (≈ 6 Ruhm) · alle 10 Helden ≈ 7 h. Danach: Training bis Stufe 20 und weitere Ären.
@@ -60,7 +83,7 @@ Einkommen: ~45 % normale Notrufe, ~25 % Großeinsätze, ~10 % Schurken, ~20 % Au
 
 ## Backlog / Ideen
 
-- Räume frei auf dem Gelände platzieren
+- Räume frei auf dem Gelände platzieren / weitere Räume (braucht mehr `HQ_SLOTS`)
 - Tägliche Aufträge mit Tageswechsel / Login-Bonus
 - Sound und Musik
 - Ruhm-Shop (Ruhm für Start-Boni ausgeben)

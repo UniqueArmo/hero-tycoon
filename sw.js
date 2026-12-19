@@ -1,7 +1,7 @@
 /* sw.js – Service Worker (UI-Agent): Offline-Start & App-Modus.
    Strategie: zuerst Netz (damit Updates sofort ankommen), bei Offline aus dem Cache.
    Bei jedem Release CACHE-Version erhöhen. */
-const CACHE = 'hero-tycoon-v4.0';
+const CACHE = 'hero-tycoon-v4.1';
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

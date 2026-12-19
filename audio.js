@@ -279,7 +279,8 @@ const Sound = (() => {
       .forEach(ev => Game.on(ev, d => play(ev, d)));
     // weitere Ereignisse aus features.js auf vorhandene Klänge legen
     const alias = {achievement: 'questDone', questClaim: 'questDone', rankUp: 'bossDefeated', prestige: 'bossDefeated',
-      bigSolved: 'solved', bossHit: 'arrive', bigJoin: 'dispatch', bossEscaped: 'missed', bigFailed: 'missed'};
+      bigSolved: 'solved', bossHit: 'arrive', bigJoin: 'dispatch', bossEscaped: 'missed', bigFailed: 'missed',
+      cheer: 'arrive'}; // 4.1: Anfeuern
     Object.keys(alias).forEach(ev => Game.on(ev, d => play(alias[ev], d)));
   }
   document.addEventListener('click', e => {

@@ -1,0 +1,40 @@
+/* minigames.css – Mini-Spiele-Overlay */
+.mg-root{position:fixed;inset:0;z-index:60;background:#0b1020;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded",system-ui,sans-serif;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);touch-action:none}
+.mg-hidden{display:none!important}
+.mg-top{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:8px;z-index:2;pointer-events:none}
+.mg-top>div{background:rgba(12,17,40,.78);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;color:#fff;font-weight:800;font-size:14px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}
+.mg-title{margin-right:auto}
+.mg-time{color:#ffcf4a}
+.mg-x{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(12,17,40,.78);color:#fff;font-weight:900;font-size:15px}
+.mg-cvs{flex:1;width:100%;height:100%;display:block}
+.mg-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:rgba(18,25,51,.95);border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;padding:18px 26px;text-align:center;color:#eef2ff;width:min(380px,80vw);box-shadow:0 20px 60px rgba(0,0,0,.5);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded",system-ui,sans-serif;animation:mgIn .25s ease}
+@keyframes mgIn{from{transform:translate(-50%,-44%);opacity:0}}
+.mg-card h3{margin:4px 0 6px;font-size:20px}
+.mg-card p{margin:0 0 14px;color:#9aa6d1;font-size:14px;line-height:1.4}
+.mg-big{font-size:44px;line-height:1}
+.mg-go{border:0;border-radius:14px;padding:12px 30px;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(180deg,#2bd18f,#159a66);box-shadow:0 3px 0 #0c6b46}
+.mg-go:active{transform:translateY(2px);box-shadow:none}
+.mg-stars{font-size:40px;letter-spacing:6px;color:#3a4270}
+.mg-stars .on{color:#ffcf4a;text-shadow:0 0 14px rgba(255,207,74,.6)}
+
+.mg-hub{position:absolute;inset:0;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 16px calc(16px + env(safe-area-inset-left,0px));
+  background:radial-gradient(circle at 30% 0%,#2b2f6b,#0b1020 70%);color:#eef2ff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded",system-ui,sans-serif}
+.mg-hubhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.mg-hubhead h2{margin:0;font-size:22px}
+.mg-hubhead p{margin:0;color:#9aa6d1;font-size:13px;margin-right:auto}
+.mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:700px){.mg-grid{grid-template-columns:repeat(2,1fr)}}
+.mg-tile{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:linear-gradient(180deg,#232c63,#18214a);color:#eef2ff;padding:12px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:inherit;box-shadow:0 4px 0 #0f1530}
+.mg-tile:active{transform:translateY(2px);box-shadow:none}
+.mg-ico{font-size:38px;line-height:1.1}
+.mg-tile b{font-size:14px}
+.mg-tile small{font-size:11px;color:#9aa6d1;line-height:1.3}
+.mg-best{font-size:18px;letter-spacing:3px;color:#3a4270}
+.mg-best .on{color:#ffcf4a}
+.mg-info{font-size:11px;font-weight:700;color:#34d399}
